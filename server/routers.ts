@@ -2,9 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { getEnergyDataService } from "./energyDataService";
-import { getChargingIndexService } from "./chargingIndexService";
-import { z } from "zod";
+import { getMockDataService } from "./mockDataService";
 
 export const appRouter = router({
   system: systemRouter,
@@ -19,78 +17,41 @@ export const appRouter = router({
     }),
   }),
 
-  energy: router({
-    // Get current charging index and recommendation
-    getCurrentIndex: publicProcedure.query(async () => {
-      const service = getChargingIndexService();
-      return await service.calculateCurrentIndex();
+  demo: router({
+    // Get current energy mix
+    getEnergyMix: publicProcedure.query(() => {
+      const service = getMockDataService();
+      return service.generateEnergyMix();
     }),
 
-    // Get charging index history
-    getIndexHistory: publicProcedure
-      .input(z.object({ hours: z.number().default(24) }))
-      .query(async ({ input }) => {
-        const service = getChargingIndexService();
-        return await service.getIndexHistory(input.hours);
-      }),
+    // Get 24-hour price and emissions data
+    getPriceEmissions: publicProcedure.query(() => {
+      const service = getMockDataService();
+      return service.generate24HourPriceEmissions();
+    }),
 
-    // Get optimal charging windows
-    getOptimalWindows: publicProcedure
-      .input(z.object({
-        lookAheadHours: z.number().default(24),
-        minWindowHours: z.number().default(2),
-        maxWindows: z.number().default(3),
-      }))
-      .query(async ({ input }) => {
-        const service = getChargingIndexService();
-        return await service.findOptimalChargingWindows(
-          input.lookAheadHours,
-          input.minWindowHours,
-          input.maxWindows
-        );
-      }),
+    // Get current charging index
+    getChargingIndex: publicProcedure.query(() => {
+      const service = getMockDataService();
+      return service.generateChargingIndex();
+    }),
 
-    // Get latest energy prices
-    getPrices: publicProcedure
-      .input(z.object({ hours: z.number().default(24) }))
-      .query(async ({ input }) => {
-        const service = getEnergyDataService();
-        return await service.getLatestPrices(input.hours);
-      }),
+    // Get 24-hour charging index forecast
+    getChargingIndexForecast: publicProcedure.query(() => {
+      const service = getMockDataService();
+      return service.generate24HourChargingIndex();
+    }),
 
-    // Get latest generation data
-    getGeneration: publicProcedure
-      .input(z.object({ hours: z.number().default(24) }))
-      .query(async ({ input }) => {
-        const service = getEnergyDataService();
-        return await service.getLatestGeneration(input.hours);
-      }),
+    // Get current grid flexibility
+    getGridFlexibility: publicProcedure.query(() => {
+      const service = getMockDataService();
+      return service.generateGridFlexibility();
+    }),
 
-    // Get latest grid load
-    getGridLoad: publicProcedure
-      .input(z.object({ hours: z.number().default(24) }))
-      .query(async ({ input }) => {
-        const service = getEnergyDataService();
-        return await service.getLatestGridLoad(input.hours);
-      }),
-
-    // Get latest stability metrics
-    getStability: publicProcedure
-      .input(z.object({ hours: z.number().default(24) }))
-      .query(async ({ input }) => {
-        const service = getEnergyDataService();
-        return await service.getLatestStability(input.hours);
-      }),
-
-    // Trigger data update (admin/debug)
-    updateData: publicProcedure.mutation(async () => {
-      const energyService = getEnergyDataService();
-      const indexService = getChargingIndexService();
-      
-      await energyService.updateAllData();
-      await indexService.updateIndexCalculations();
-      
-      return { success: true, message: 'Data updated successfully' };
+    // Get 24-hour grid flexibility data
+    getGridFlexibilityHistory: publicProcedure.query(() => {
+      const service = getMockDataService();
+      return service.generate24HourGridFlexibility();
     }),
   }),
 });

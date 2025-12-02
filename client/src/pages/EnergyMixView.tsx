@@ -1,10 +1,12 @@
 import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
-import { Loader2, AlertCircle, Wind, Sun, Droplet, Zap } from "lucide-react";
+import { Loader2, AlertCircle, Wind, Sun, Droplet, Zap, Flame } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
-export default function RenewableEnergyView() {
-  const { data: generation, isLoading } = trpc.energy.getGeneration.useQuery({ hours: 1 });
+export default function EnergyMixView() {
+  const { data: energyMix, isLoading } = trpc.demo.getEnergyMix.useQuery(undefined, {
+    refetchInterval: 5000, // Refresh every 5 seconds for demo
+  });
 
   if (isLoading) {
     return (
@@ -14,84 +16,73 @@ export default function RenewableEnergyView() {
     );
   }
 
-  if (!generation || generation.length === 0) {
+  if (!energyMix) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4 text-slate-400">
         <AlertCircle className="w-16 h-16" />
-        <p>No generation data available. Please refresh to fetch latest data.</p>
+        <p>No energy mix data available.</p>
       </div>
     );
   }
 
-  // Aggregate generation by type (latest actual values only)
-  const actualGeneration = generation.filter(g => g.isForecast === 0);
-  const genByType = actualGeneration.reduce((acc, g) => {
-    if (!acc[g.generationType]) {
-      acc[g.generationType] = 0;
-    }
-    acc[g.generationType] = Math.max(acc[g.generationType], g.generationMw);
-    return acc;
-  }, {} as Record<string, number>);
-
-  const wind = genByType.wind || 0;
-  const solar = genByType.solar || 0;
-  const hydro = genByType.hydro || 0;
-  const nuclear = genByType.nuclear || 0;
-  const fossil = genByType.fossil || 0;
-
-  const totalGeneration = wind + solar + hydro + nuclear + fossil;
-  const renewableGeneration = wind + solar + hydro;
-  const renewablePercentage = totalGeneration > 0 ? (renewableGeneration / totalGeneration) * 100 : 0;
+  const totalGeneration = energyMix.wind + energyMix.solar + energyMix.hydro + energyMix.nuclear + energyMix.fossil;
+  const renewableGeneration = energyMix.wind + energyMix.solar + energyMix.hydro;
+  const renewablePercentage = (renewableGeneration / totalGeneration) * 100;
 
   // Prepare pie chart data
   const pieData = [
-    { name: 'Wind', value: wind, color: '#10b981' },
-    { name: 'Solar', value: solar, color: '#f59e0b' },
-    { name: 'Hydro', value: hydro, color: '#3b82f6' },
-    { name: 'Nuclear', value: nuclear, color: '#8b5cf6' },
-    { name: 'Fossil', value: fossil, color: '#ef4444' },
+    { name: 'Wind', value: energyMix.wind, color: '#10b981' },
+    { name: 'Solar', value: energyMix.solar, color: '#f59e0b' },
+    { name: 'Hydro', value: energyMix.hydro, color: '#3b82f6' },
+    { name: 'Nuclear', value: energyMix.nuclear, color: '#8b5cf6' },
+    { name: 'Fossil', value: energyMix.fossil, color: '#ef4444' },
   ].filter(item => item.value > 0);
 
   const generationSources = [
     { 
       name: 'Wind Power', 
-      value: wind, 
-      percentage: totalGeneration > 0 ? (wind / totalGeneration) * 100 : 0,
+      value: energyMix.wind, 
+      percentage: (energyMix.wind / totalGeneration) * 100,
       icon: Wind,
       color: 'text-green-400',
-      bgColor: 'bg-green-500/20'
+      bgColor: 'bg-green-500/20',
+      isRenewable: true
     },
     { 
       name: 'Solar Power', 
-      value: solar, 
-      percentage: totalGeneration > 0 ? (solar / totalGeneration) * 100 : 0,
+      value: energyMix.solar, 
+      percentage: (energyMix.solar / totalGeneration) * 100,
       icon: Sun,
       color: 'text-yellow-400',
-      bgColor: 'bg-yellow-500/20'
+      bgColor: 'bg-yellow-500/20',
+      isRenewable: true
     },
     { 
       name: 'Hydro Power', 
-      value: hydro, 
-      percentage: totalGeneration > 0 ? (hydro / totalGeneration) * 100 : 0,
+      value: energyMix.hydro, 
+      percentage: (energyMix.hydro / totalGeneration) * 100,
       icon: Droplet,
       color: 'text-blue-400',
-      bgColor: 'bg-blue-500/20'
+      bgColor: 'bg-blue-500/20',
+      isRenewable: true
     },
     { 
       name: 'Nuclear', 
-      value: nuclear, 
-      percentage: totalGeneration > 0 ? (nuclear / totalGeneration) * 100 : 0,
+      value: energyMix.nuclear, 
+      percentage: (energyMix.nuclear / totalGeneration) * 100,
       icon: Zap,
       color: 'text-purple-400',
-      bgColor: 'bg-purple-500/20'
+      bgColor: 'bg-purple-500/20',
+      isRenewable: false
     },
     { 
       name: 'Fossil Fuels', 
-      value: fossil, 
-      percentage: totalGeneration > 0 ? (fossil / totalGeneration) * 100 : 0,
-      icon: Zap,
+      value: energyMix.fossil, 
+      percentage: (energyMix.fossil / totalGeneration) * 100,
+      icon: Flame,
       color: 'text-red-400',
-      bgColor: 'bg-red-500/20'
+      bgColor: 'bg-red-500/20',
+      isRenewable: false
     },
   ];
 
@@ -107,8 +98,8 @@ export default function RenewableEnergyView() {
             <div className="text-slate-400 text-sm mt-1">Renewable</div>
           </div>
         </div>
-        <h3 className="text-xl font-bold text-white mb-1">Current Energy Mix</h3>
-        <p className="text-slate-400">Real-time generation data from Finland</p>
+        <h3 className="text-xl font-bold text-white mb-1">Finland Energy Mix</h3>
+        <p className="text-slate-400">Real-time generation breakdown</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -160,6 +151,7 @@ export default function RenewableEnergyView() {
                       <p className="text-white font-medium">{source.name}</p>
                       <p className="text-xs text-slate-400">
                         {source.percentage.toFixed(1)}% of total
+                        {source.isRenewable && <span className="ml-2 text-green-400">• Renewable</span>}
                       </p>
                     </div>
                   </div>
@@ -190,7 +182,7 @@ export default function RenewableEnergyView() {
         </Card>
         <Card className="bg-slate-800/50 border-white/10 p-4 text-center">
           <p className="text-sm text-slate-400 mb-1">Non-Renewable</p>
-          <p className="text-2xl font-bold text-orange-400">{(nuclear + fossil).toFixed(0)}</p>
+          <p className="text-2xl font-bold text-orange-400">{(energyMix.nuclear + energyMix.fossil).toFixed(0)}</p>
           <p className="text-xs text-slate-400">MW</p>
         </Card>
       </div>

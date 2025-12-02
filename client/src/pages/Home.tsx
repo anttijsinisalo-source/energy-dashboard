@@ -2,49 +2,44 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChevronLeft, ChevronRight, Zap, TrendingUp, Leaf, Activity } from "lucide-react";
-import { trpc } from "@/lib/trpc";
-import CurrentIndexView from "./CurrentIndexView";
-import ForecastView from "./ForecastView";
-import RenewableEnergyView from "./RenewableEnergyView";
-import GridMetricsView from "./GridMetricsView";
+import EnergyMixView from "./EnergyMixView";
+import EmissionsPriceView from "./EmissionsPriceView";
+import ChargingIndexView from "./ChargingIndexView";
+import GridFlexibilityView from "./GridFlexibilityView";
 
 const views = [
   {
     id: 1,
     title: "EV Charging Index",
     icon: Zap,
-    component: CurrentIndexView,
-    description: "Current charging recommendation"
+    component: ChargingIndexView,
+    description: "Optimal charging recommendation"
   },
   {
     id: 2,
-    title: "24-Hour Forecast",
-    icon: TrendingUp,
-    component: ForecastView,
-    description: "Price & index predictions"
+    title: "Energy Mix",
+    icon: Leaf,
+    component: EnergyMixView,
+    description: "Finland generation breakdown"
   },
   {
     id: 3,
-    title: "Renewable Energy",
-    icon: Leaf,
-    component: RenewableEnergyView,
-    description: "Real-time generation mix"
+    title: "Price & Emissions",
+    icon: TrendingUp,
+    component: EmissionsPriceView,
+    description: "Cost and environmental impact"
   },
   {
     id: 4,
-    title: "Grid Metrics",
+    title: "Grid Flexibility",
     icon: Activity,
-    component: GridMetricsView,
-    description: "Load & stability data"
+    component: GridFlexibilityView,
+    description: "System flexibility metrics"
   }
 ];
 
 export default function Home() {
   const [currentView, setCurrentView] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
-
-  // Trigger initial data update
-  const updateMutation = trpc.energy.updateData.useMutation();
 
   const handleNext = () => {
     setCurrentView((prev) => (prev + 1) % views.length);
@@ -56,10 +51,6 @@ export default function Home() {
 
   const handleDotClick = (index: number) => {
     setCurrentView(index);
-  };
-
-  const handleUpdateData = async () => {
-    await updateMutation.mutateAsync();
   };
 
   const CurrentComponent = views[currentView]!.component;
@@ -79,15 +70,6 @@ export default function Home() {
               <p className="text-sm text-slate-400">Finland Energy Data & EV Charging Optimizer</p>
             </div>
           </div>
-          <Button
-            onClick={handleUpdateData}
-            disabled={updateMutation.isPending}
-            variant="outline"
-            size="sm"
-            className="border-white/20 text-white hover:bg-white/10"
-          >
-            {updateMutation.isPending ? "Updating..." : "Refresh Data"}
-          </Button>
         </div>
       </header>
 
@@ -177,7 +159,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-white/10 bg-black/20 backdrop-blur-sm mt-16">
         <div className="container mx-auto px-4 py-6 text-center text-slate-400 text-sm">
-          <p>Data sources: Fingrid, Nord Pool, ENTSO-E | Updated every 15 minutes</p>
+          <p>Demo dashboard with simulated real-time data | Navigate with arrows or click view cards</p>
         </div>
       </footer>
     </div>

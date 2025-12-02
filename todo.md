@@ -33,4 +33,14 @@
 - [x] Test API integrations
 - [x] Test index calculations
 - [x] Test frontend functionality
-- [ ] Create checkpoint for deployment
+- [x] Create checkpoint for deployment
+
+## Demo Version with Mock Data
+- [x] Create mock data generator service
+- [x] Redesign View 1: Finland Energy Mix
+- [x] Redesign View 2: Emissions & Price Graph
+- [x] Redesign View 3: EV Charging Index (updated)
+- [x] Redesign View 4: Grid Flexibility
+- [x] Update Home page with new view structure
+- [x] Test all views with mock data
+- [x] Create checkpoint for demo version
